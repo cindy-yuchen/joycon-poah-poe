@@ -1,0 +1,19 @@
+{
+  "name": "joycon-poah-poe",
+  "version": "1.0.0",
+  "description": "赛博博杯 · 用 Nintendo Switch Joy-Con 手柄在浏览器中实现 360° 实时 3D 掷筊（WebHID + Three.js）",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "deploy": "vite build && wrangler pages deploy ./dist --project-name joycon-poah-poe --branch main"
+  },
+  "dependencies": {
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

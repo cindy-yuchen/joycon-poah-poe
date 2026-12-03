@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#151515" />
+    <title>joycon-poa̍h-poe · 博杯</title>
+  </head>
+  <body>
+    <div id="webhid-warning" class="webhid-banner hidden" role="alert">
+      <span>当前浏览器不支持 WebHID，请用 Chrome / Edge / Arc 打开以连接 Joy-Con（当前可模拟掷杯）</span>
+      <button id="btn-dismiss-warning" class="close-x" aria-label="关闭">✕</button>
+    </div>
+
+    <main class="app-shell">
+      <!-- Left: Pure Dark 3D Moon Block Stage -->
+      <section class="stage-pane" id="stage-pane">
+        <div class="corner-title">博杯</div>
+        <canvas id="stage"></canvas>
+        <div class="stage-caption" id="stage-caption">未连接 Joy-Con</div>
+      </section>
+
+      <!-- Right: Minimalist Split Control Column -->
+      <section class="panel-pane">
+        <div class="panel-inner">
+          <!-- 01 · 问事 -->
+          <div class="section-block">
+            <div class="step-label">01 · 问事</div>
+            <h1 class="step-heading">默念所求之事</h1>
+            <input
+              id="question-input"
+              class="minimal-input"
+              type="text"
+              maxlength="40"
+              placeholder="例如：这件事适合去做吗？"
+              autocomplete="off"
+            />
+          </div>
+
+          <!-- 02 · 掷杯 -->
+          <div class="section-block">
+            <div class="step-label">02 · 掷杯</div>
+
+            <div class="cups-row">
+              <!-- Left Cup -->
+              <div class="cup-slot" id="slot-left">
+                <svg class="cup-icon" id="icon-left" viewBox="0 0 40 24" aria-hidden="true">
+                  <path d="M4 10 C12 20, 28 20, 36 10 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                </svg>
+                <div class="cup-meta">
+                  <span class="cup-name">左杯 <i class="dot" id="dot-left"></i></span>
+                  <span class="cup-state" id="state-left">—</span>
+                </div>
+              </div>
+
+              <div class="cup-divider"></div>
+
+              <!-- Right Cup -->
+              <div class="cup-slot" id="slot-right">
+                <svg class="cup-icon" id="icon-right" viewBox="0 0 40 24" aria-hidden="true">
+                  <path d="M4 14 C12 4, 28 4, 36 14 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                </svg>
+                <div class="cup-meta">
+                  <span class="cup-name">右杯 <i class="dot" id="dot-right"></i></span>
+                  <span class="cup-state" id="state-right">—</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Minimal Verdict Display (Only shows what cup it is!) -->
+            <div class="verdict-area" id="verdict-area">
+              <div class="verdict-word" id="verdict-word">待掷杯</div>
+              <div class="verdict-sub" id="verdict-sub">掷出手柄或按 A 确认</div>
+            </div>
+          </div>
+
+          <!-- Bottom Clean Action Buttons -->
+          <div class="action-row">
+            <button id="btn-confirm" class="btn-primary">按手柄 A 确认</button>
+            <button id="btn-reset" class="btn-secondary">重置</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Far-Right Floating Icon Capsule -->
+      <nav class="icon-rail" aria-label="快捷工具">
+        <button id="btn-connect" class="rail-btn" title="连接 Joy-Con (L/R)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="7" height="16" rx="3.5" />
+            <rect x="14" y="4" width="7" height="16" rx="3.5" />
+            <circle cx="6.5" cy="9.5" r="1" fill="currentColor" />
+            <circle cx="17.5" cy="14.5" r="1" fill="currentColor" />
+          </svg>
+          <span class="rail-indicator" id="rail-jc-dot"></span>
+        </button>
+
+        <button id="btn-sound" class="rail-btn active" title="音效开关">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+        </button>
+
+        <button id="btn-calibrate" class="rail-btn" title="平放校准（按键朝上平放后点击 / 快捷键 C）">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="8" />
+            <line x1="12" y1="2" x2="12" y2="6" />
+            <line x1="12" y1="18" x2="12" y2="22" />
+            <line x1="2" y1="12" x2="6" y2="12" />
+            <line x1="18" y1="12" x2="22" y2="12" />
+          </svg>
+        </button>
+
+        <button id="btn-simulate" class="rail-btn" title="模拟掷杯 (Space)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10" />
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+          </svg>
+        </button>
+
+        <button id="btn-fullscreen" class="rail-btn" title="全屏切换 (F)">
+          <svg id="icon-fs-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9" />
+            <polyline points="9 21 3 21 3 15" />
+            <line x1="21" y1="3" x2="14" y2="10" />
+            <line x1="3" y1="21" x2="10" y2="14" />
+          </svg>
+          <svg id="icon-fs-exit" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 14 10 14 10 20" />
+            <polyline points="20 10 14 10 14 4" />
+            <line x1="14" y1="10" x2="21" y2="3" />
+            <line x1="3" y1="21" x2="10" y2="14" />
+          </svg>
+        </button>
+
+        <button id="btn-guide" class="rail-btn" title="连接说明">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+            <circle cx="12" cy="17" r="0.7" fill="currentColor" />
+          </svg>
+        </button>
+      </nav>
+    </main>
+
+    <!-- Minimal Toast -->
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <!-- Clean Minimalist Pairing Guide Modal -->
+    <div id="guide-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2>连接 Joy-Con</h2>
+          <button id="btn-close-guide" class="close-x" aria-label="关闭">✕</button>
+        </div>
+        <ol class="guide-list">
+          <li>长按 Joy-Con 滑轨内侧黑色 Sync 键 3–5 秒至绿灯跑马灯闪烁。</li>
+          <li>在 Mac <code>系统设置 → 蓝牙</code> 中分别连接 <strong>Joy-Con (L)</strong> 与 <strong>Joy-Con (R)</strong>。</li>
+          <li>点击右侧手柄图标授权连接；平放桌面按键朝上后点校准图标即可。</li>
+          <li>抛掷落地自动判杯，或直接按手柄 <strong>A 键</strong> 确认结果 / 下一卦。</li>
+        </ol>
+        <div class="modal-foot">
+          <button id="btn-flip-left" class="mini-pill">翻转左杯面</button>
+          <button id="btn-flip-right" class="mini-pill">翻转右杯面</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
